@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Color Sorter</title>
+  <style>
+    :root {
+      --bg: #F2F3F5;
+      --surface: #FFFFFF;
+      --ink: #1E2430;
+      --muted: #5C6575;
+      --line: #D3D8E0;
+      --focus: #3B5BDB;
+      --swatch-size: min(86vw, 46dvh, 380px);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 1rem;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      width: 100%;
+    }
+
+    /* The color is the star of the page */
+    #swatch,
+    #done {
+      width: var(--swatch-size);
+      height: var(--swatch-size);
+      border-radius: 28px;
+    }
+
+    #swatch {
+      box-shadow:
+        inset 0 0 0 1px rgba(0, 0, 0, 0.08),
+        0 18px 40px -14px rgba(20, 25, 40, 0.35);
+      transition: background-color 0.25s ease;
+    }
+
+    #done {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--muted);
+      border: 2px dashed var(--line);
+    }
+
+    #buttons {
+      display: flex;
+      gap: 10px;
+      width: min(92vw, 420px);
+    }
+
+    button {
+      font: inherit;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    /* Like / Meh / Dislike: big, equal, easy to tap */
+    .sort {
+      flex: 1;
+      min-height: 60px;
+      padding: 0 8px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+    }
+
+    .sort:hover {
+      border-color: var(--ink);
+    }
+
+    .sort:active {
+      transform: scale(0.97);
+    }
+
+    /* Secondary actions stay quiet */
+    #actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .quiet {
+      min-height: 48px;
+      padding: 0 18px;
+      background: transparent;
+      border: none;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .quiet:hover {
+      color: var(--ink);
+      background: rgba(30, 36, 48, 0.06);
+    }
+
+    .primary {
+      min-height: 56px;
+      padding: 0 32px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+    }
+
+    .primary:hover {
+      border-color: var(--ink);
+    }
+
+    /* Bins: three columns on wide screens, stacked on narrow ones */
+    .bins {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      width: min(100%, 960px);
+    }
+
+    .bin h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .bin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+      grid-auto-rows: min-content;
+      gap: 8px;
+      min-height: 80px;
+      padding: 12px;
+      background: var(--surface);
+      border: 1.5px dashed var(--line);
+      border-radius: 18px;
+    }
+
+    .bin-swatch {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+
+    @media (max-width: 700px) {
+      .bins {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #swatch,
+      button {
+        transition: none;
+      }
+      .sort:active {
+        transform: none;
+      }
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sorting screen -->
+  <div id="sorting-screen" class="screen">
+    <div id="swatch" aria-label="Current color"></div>
+    <div id="done" hidden>No more colors</div>
+
+    <div id="buttons">
+      <button id="like" class="sort">Like</button>
+      <button id="meh" class="sort">Meh</button>
+      <button id="dislike" class="sort">Dislike</button>
+    </div>
+
+    <div id="actions">
+      <button id="view-bins" class="quiet">View bins</button>
+      <button id="start-over" class="quiet">Start over</button>
+    </div>
+  </div>
+
+  <!-- Bins screen -->
+  <div id="bins-screen" class="screen" hidden>
+    <div class="bins">
+      <div class="bin">
+        <h2>Like</h2>
+        <div class="bin-grid" id="bin-like"></div>
+      </div>
+      <div class="bin">
+        <h2>Meh</h2>
+        <div class="bin-grid" id="bin-meh"></div>
+      </div>
+      <div class="bin">
+        <h2>Dislike</h2>
+        <div class="bin-grid" id="bin-dislike"></div>
+      </div>
+    </div>
+    <button id="back" class="primary">Back to sorting</button>
+  </div>
+
+  <script>
+    // 25 hand-picked colors: a spread of hues, light and dark, muted and vivid
+    const allColors = [
+      "#E63946", "#E76F51", "#FFD166", "#06D6A0", "#118AB2",
+      "#073B4C", "#8E44AD", "#FF6F91", "#2A9D8F", "#C1121F",
+      "#A8DADC", "#6D597A", "#B56576", "#355070", "#84A98C",
+      "#7209B7", "#5E3023", "#FF9F1C", "#BC6C25", "#9B5DE5",
+      "#00F5D4", "#CB997E", "#588157", "#F2E8C0", "#4361EE"
+    ];
+
+    // Fisher-Yates shuffle: returns a new shuffled array, leaves the original alone
+    function shuffle(list) {
+      const copy = list.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    let colors = shuffle(allColors);
+    let currentIndex = 0;
+    const bins = { like: [], meh: [], dislike: [] };
+
+    const sortingScreen = document.getElementById("sorting-screen");
+    const binsScreen = document.getElementById("bins-screen");
+    const swatch = document.getElementById("swatch");
+    const done = document.getElementById("done");
+    const buttons = document.getElementById("buttons");
+
+    function renderSorting() {
+      if (currentIndex < colors.length) {
+        swatch.hidden = false;
+        buttons.hidden = false;
+        done.hidden = true;
+        swatch.style.backgroundColor = colors[currentIndex];
+      } else {
+        swatch.hidden = true;
+        buttons.hidden = true;
+        done.hidden = false;
+      }
+    }
+
+    function renderBins() {
+      for (const name of Object.keys(bins)) {
+        const grid = document.getElementById("bin-" + name);
+        grid.innerHTML = "";
+        for (const color of bins[name]) {
+          const chip = document.createElement("div");
+          chip.className = "bin-swatch";
+          chip.style.backgroundColor = color;
+          grid.appendChild(chip);
+        }
+      }
+    }
+
+    function sortCurrent(binName) {
+      if (currentIndex >= colors.length) return;
+      bins[binName].push(colors[currentIndex]);
+      currentIndex++;
+      renderSorting();
+    }
+
+    function startOver() {
+      colors = shuffle(allColors);
+      currentIndex = 0;
+      bins.like = [];
+      bins.meh = [];
+      bins.dislike = [];
+      renderSorting();
+    }
+
+    function showBins() {
+      renderBins();
+      sortingScreen.hidden = true;
+      binsScreen.hidden = false;
+    }
+
+    function showSorting() {
+      binsScreen.hidden = true;
+      sortingScreen.hidden = false;
+      renderSorting();
+    }
+
+    document.getElementById("like").addEventListener("click", () => sortCurrent("like"));
+    document.getElementById("meh").addEventListener("click", () => sortCurrent("meh"));
+    document.getElementById("dislike").addEventListener("click", () => sortCurrent("dislike"));
+    document.getElementById("view-bins").addEventListener("click", showBins);
+    document.getElementById("back").addEventListener("click", showSorting);
+    document.getElementById("start-over").addEventListener("click", startOver);
+
+    renderSorting();
+  </script>
+</body>
+</html>
