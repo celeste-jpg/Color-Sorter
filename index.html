@@ -167,7 +167,16 @@
       font-size: 1.05rem;
       font-weight: 600;
     }
-
+    
+    .hint {
+      margin: 0;
+      max-width: 36ch;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      text-align: center;
+      color: var(--muted);
+    }
+    
     .bin-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
@@ -247,6 +256,7 @@
 
   <!-- Bins screen -->
   <div id="bins-screen" class="screen" hidden>
+    <p class="hint">To move a color: tap the color, then tap the bin to move it to</p>
     <div class="bins">
       <div class="bin" data-bin="like">
         <h2>Like</h2>
