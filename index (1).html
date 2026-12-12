@@ -33,7 +33,15 @@
       background: var(--bg);
       color: var(--ink);
     }
-
+    
+    h1 {
+      margin: 0 0 24px;
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+    
     .screen {
       display: flex;
       flex-direction: column;
@@ -199,6 +207,7 @@
   </style>
 </head>
 <body>
+  <h1>Color Sorter</h1>
   <!-- Sorting screen -->
   <div id="sorting-screen" class="screen">
     <div id="swatch" aria-label="Current color"></div>
